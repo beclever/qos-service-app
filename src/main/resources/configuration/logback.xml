@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration debug="false" scan="true" scanPeriod="60 seconds">
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+
+    <property name="serverCategory" value="${LOG_SERVER_CATEGORY:-serverlog}"/>
+
+    <conversionRule conversionWord="processId" converterClass="com.vincent.nef.logback.ProcessIdConverter"/>
+    <conversionRule conversionWord="level" converterClass="com.vincent.nef.logback.LogLevelConverter"/>
+
+    <contextListener class="com.vincent.nef.logback.NefLogbackListener">
+        <appRoot/>
+        <containerName>vincent-ees-sessionwithqos</containerName>
+        <logControlPath>/etc/cces/logControl.json</logControlPath>
+        <checkIntervalMillis>1000</checkIntervalMillis>
+    </contextListener>
+
+    <appender name="STDOUT_LOG_CTL" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="com.vincent.jigsaw.configuration.source.impl.cmm.log.KafkaClientLogFloodPreventionFilter">
+            <!-- intervalMillis attribute is optional, it's default value is 3000 -->
+            <intervalMillis>60000</intervalMillis>
+        </filter>
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <pattern>
+                    <pattern>
+                        {"version": "0.2.0", "timestamp": "%date{\"yyyy-MM-dd'T'HH:mm:ss.SSSXXX\",${tz}}", "severity": "%level", "service_id": "vincent-ees-sessionwithqos", "message": "%logger{36}-[%X{common.traceId}] %replace(%m){'[\r\n]','|'}%xEx", "metadata": { "function": "EES", "category": "${serverCategory}", "proc_id": "%processId", "thread_id": "%thread"} }
+                    </pattern>
+                </pattern>
+            </providers>
+        </encoder>
+    </appender>
+
+    <logger name="com.vincent.sessionwithqos" additivity="false" level="INFO">
+        <appender-ref ref="STDOUT_LOG_CTL"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT_LOG_CTL"/>
+    </root>
+</configuration>

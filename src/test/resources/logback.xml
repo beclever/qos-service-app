@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration debug="false" scan="true" scanPeriod="60 seconds">
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+
+    <contextListener class="com.vincent.common.logmonitor.LogControlStartupListener"/>
+    <conversionRule conversionWord="level" converterClass="com.vincent.common.logmonitor.converter.LevelConverter"/>
+    <conversionRule conversionWord="processId" converterClass="com.vincent.common.logmonitor.converter.ProcessIdConverter"/>
+    <conversionRule conversionWord="jsonMsg" converterClass="com.vincent.common.logmonitor.converter.JsonMessageConverter"/>
+    <conversionRule conversionWord="xExEscape" converterClass="com.vincent.common.logmonitor.converter.CompressedStackTraceConverter"/>
+
+    <appender name="STDOUT_LOG_CTL" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="com.vincent.jigsaw.configuration.source.impl.cmm.log.KafkaClientLogFloodPreventionFilter">
+            <!-- intervalMillis attribute is optional, it's default value is 3000 -->
+            <intervalMillis>60000</intervalMillis>
+        </filter>
+        <encoder class="com.vincent.common.logmonitor.encoder.LogControlEncoder">
+        </encoder>
+    </appender>
+
+    <logger name="com.vincent.sessionwithqos" additivity="false" level="DEBUG">
+        <appender-ref ref="STDOUT_LOG_CTL"/>
+    </logger>
+
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT_LOG_CTL"/>
+    </root>
+</configuration>

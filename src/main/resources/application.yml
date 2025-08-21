@@ -1,0 +1,56 @@
+server:
+  name: EES-QOS
+  port: 8080
+  address: 0.0.0.0
+  servlet:
+    context-path: /
+  shutdown: graceful
+spring:
+  main:
+    web-application-type: reactive
+  http:
+    converters:
+      preferred-json-mapper: jackson
+  jackson:
+    default-property-inclusion: NON_NULL
+  lifecycle:
+    timeout-per-shutdown-phase: ${GRACEFUL_SHUTDOWN_TIMEOUT:30s}
+
+
+# default redis health check need password
+management:
+  server:
+    port: 8080
+  health:
+    redis:
+      enabled: false
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: "readinessIndicator"
+        liveness:
+          include: "livenessState"
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+  metrics:
+    data:
+      repository:
+        metric-name: vincent_sessionwithqos_data.repository.invocations
+    enable:
+      jvm: ${ENABLE_JVM_METRICS:false}
+      processor: ${ENABLE_JVM_METRICS:false}
+      uptime: ${ENABLE_JVM_METRICS:false}
+      process: ${ENABLE_JVM_METRICS:false}
+      system: ${ENABLE_JVM_METRICS:false}
+      spring: ${ENABLE_JVM_METRICS:false}
+      http: false
+      logback: false
+    export:
+      prometheus:
+        enabled: true
